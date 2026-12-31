@@ -177,11 +177,11 @@ def validate_skill(skill_path):
         warnings.append("No code blocks found - consider adding code examples")
 
     # Check for proper step numbering
-    if '## Steps' in body:
-        steps_section = body.split('## Steps', 1)[1].split('##', 1)[0]
-        step_pattern = r'###\s+\d+\.'
-        steps_found = re.findall(step_pattern, steps_section)
-        if not steps_found:
+    steps = re.search(r'^##[ \t]+Steps[ \t]*$', body, re.MULTILINE)
+    if steps:
+        # Stop at a peer or parent heading, keeping numbered level-three headings.
+        section = re.split(r'^#{1,2}[ \t]+', body[steps.end():], maxsplit=1, flags=re.MULTILINE)[0]
+        if not re.search(r'^###[ \t]+\d+\.', section, re.MULTILINE):
             warnings.append("Steps section should use numbered subsections (### 1., ### 2., etc.)")
 
     # Check body length
